@@ -18,3 +18,5 @@ Se utiliza como punto de partida el [proyecto de clase facilitado por el docente
 - Visualización de cartografía de OpenFreeMap mediante MapLibre.
 - Cámara inicial centrada en Ourense (42.3367, -7.8641), con nivel de zoom 13.
 - Carga del mapa independiente del permiso de ubicación.
+- Gestión de permisos de ubicación precisa y aproximada, con reintento desde el botón de actualización.
+- Medición puntual con latitud, longitud y precisión, límite de 20 segundos y cancelación de solicitudes previas.
