@@ -18,9 +18,3 @@ Se utiliza como punto de partida el [proyecto de clase facilitado por el docente
 - Visualización de cartografía de OpenFreeMap mediante MapLibre.
 - Cámara inicial centrada en Ourense (42.3367, -7.8641), con nivel de zoom 13.
 - Carga del mapa independiente del permiso de ubicación.
-
-## Ejecución
-
-1. Abrir la raíz del proyecto en Android Studio y sincronizar Gradle.
-2. Seleccionar un dispositivo o emulador con Google Play Services y conexión a Internet.
-3. Ejecutar el módulo `app` y pulsar el botón de mapa de la brújula.
