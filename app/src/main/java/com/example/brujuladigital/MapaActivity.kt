@@ -5,6 +5,8 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.OnMapReadyCallback
@@ -14,10 +16,11 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
     private lateinit var txtUbicacion: TextView
     private lateinit var btnActualizarUbicacion: Button
     private var mapa: MapLibreMap? = null
+    private var estiloListo = false
 
     // TODO EJ02: declarar el cliente de ubicación, permisos y estado de la solicitud.
     // TODO EJ03: conservar las coordenadas y la precisión de la última ubicación.
-    // TODO EJ04: declarar los marcadores y el estado de carga del estilo.
+    // TODO EJ04: declarar los marcadores.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,8 +37,16 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
 
     override fun onMapReady(mapaRecibido: MapLibreMap) {
         mapa = mapaRecibido
-        // TODO EJ01: cargar el estilo OpenFreeMap y establecer la cámara inicial.
-        // TODO EJ04: representar la posición pendiente cuando el estilo esté listo.
+        estiloListo = false
+        mapaRecibido.setStyle("https://tiles.openfreemap.org/styles/liberty") {
+            if (mapa === mapaRecibido && !isFinishing && !isDestroyed) {
+                estiloListo = true
+                mapaRecibido.moveCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(42.3367, -7.8641), 13.0)
+                )
+                // TODO EJ04: representar la posición cuando el estilo esté listo.
+            }
+        }
     }
 
     // TODO EJ02: comprobar y solicitar permisos de ubicación.
@@ -57,5 +68,10 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
         super.onSaveInstanceState(outState)
         mapView.onSaveInstanceState(outState)
     }
-    override fun onDestroy() { mapView.onDestroy(); super.onDestroy() }
+    override fun onDestroy() {
+        estiloListo = false
+        mapa = null
+        mapView.onDestroy()
+        super.onDestroy()
+    }
 }
