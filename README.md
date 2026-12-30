@@ -1,0 +1,13 @@
+# GeoExplorador
+
+Práctica de Programación Multimedia y Dispositivos Móviles de 2.º DAM, desarrollada en Kotlin con Android Studio y MapLibre.
+
+## Proyecto base
+
+Se utiliza como punto de partida el [proyecto de clase facilitado por el docente](https://github.com/meleiro/DAM-PMDM2026-EC1), que incluye la brújula digital y la navegación a la pantalla de mapa.
+
+## Entorno
+
+- Android Studio con SDK 37.
+- Emulador con Google Play Services y conexión a Internet.
+- Gradle Wrapper incluido en el proyecto.
