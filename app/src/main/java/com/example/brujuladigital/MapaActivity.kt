@@ -20,6 +20,8 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import org.maplibre.android.MapLibre
+import org.maplibre.android.annotations.Marker
+import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
@@ -35,6 +37,7 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
     private var mapa: MapLibreMap? = null
     private var estiloListo = false
     private var ultimaUbicacion: Location? = null
+    private var marcadorUbicacion: Marker? = null
     private var solicitudActual: CancellationTokenSource? = null
     private var tiempoLimite: Runnable? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -80,7 +83,7 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
                 mapaRecibido.moveCamera(
                     CameraUpdateFactory.newLatLngZoom(LatLng(42.3367, -7.8641), 13.0)
                 )
-                // TODO EJ04: representar la posición cuando el estilo esté listo.
+                mostrarUbicacionEnMapa()
             }
         }
     }
@@ -152,6 +155,7 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
                                 ubicacion.longitude,
                                 ubicacion.accuracy
                             )
+                            mostrarUbicacionEnMapa()
                         }
                     }
                 }
@@ -185,7 +189,18 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
         token?.cancel()
     }
 
-    // TODO EJ04: representar la ubicación mediante un marcador y mover la cámara.
+    private fun mostrarUbicacionEnMapa() {
+        val mapaActual = mapa ?: return
+        val ubicacion = ultimaUbicacion ?: return
+        if (!estiloListo) return
+
+        val posicion = LatLng(ubicacion.latitude, ubicacion.longitude)
+        marcadorUbicacion?.let { mapaActual.removeMarker(it) }
+        marcadorUbicacion = mapaActual.addMarker(
+            MarkerOptions().position(posicion).title("Mi ubicación")
+        )
+        mapaActual.animateCamera(CameraUpdateFactory.newLatLngZoom(posicion, 16.0))
+    }
     // TODO EJ05: seleccionar un destino fijo y mostrarlo en el mapa.
     // TODO EJ06: volver a centrar la cámara en la última ubicación sin solicitar otra.
 
@@ -208,6 +223,7 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
     override fun onDestroy() {
         cancelarSolicitud()
         estiloListo = false
+        marcadorUbicacion = null
         mapa = null
         mapView.onDestroy()
         super.onDestroy()
