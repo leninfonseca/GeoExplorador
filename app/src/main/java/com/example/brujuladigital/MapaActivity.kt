@@ -7,8 +7,11 @@ import android.location.Location
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -38,6 +41,15 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
     private var estiloListo = false
     private var ultimaUbicacion: Location? = null
     private var marcadorUbicacion: Marker? = null
+    private var marcadorDestino: Marker? = null
+    private var destinoElegido: Destino? = null
+    private data class Destino(val nombre: String, val posicion: LatLng)
+
+    private val destinos = listOf(
+        Destino("Vigo", LatLng(42.2406, -8.7207)),
+        Destino("Madrid", LatLng(40.4168, -3.7038)),
+        Destino("Barcelona", LatLng(41.3874, 2.1686))
+    )
     private var solicitudActual: CancellationTokenSource? = null
     private var tiempoLimite: Runnable? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -71,7 +83,21 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
         mapView.getMapAsync(this)
         btnActualizarUbicacion.setOnClickListener { comprobarPermisos() }
         comprobarPermisos()
-        // TODO EJ05-EJ06: incorporar los eventos de destinos y centrado.
+        val selector = findViewById<Spinner>(R.id.spinnerDestinos)
+        selector.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_item, destinos.map { it.nombre }
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        findViewById<Button>(R.id.btnVerDestino).setOnClickListener {
+            destinoElegido = destinos.getOrNull(selector.selectedItemPosition) ?: return@setOnClickListener
+            if (estiloListo) {
+                mostrarDestinoEnMapa()
+            } else {
+                Toast.makeText(this, "El mapa todavía se está cargando.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        findViewById<Button>(R.id.btnCentrarEnMi).setOnClickListener { centrarEnMi() }
     }
 
     override fun onMapReady(mapaRecibido: MapLibreMap) {
@@ -84,6 +110,7 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
                     CameraUpdateFactory.newLatLngZoom(LatLng(42.3367, -7.8641), 13.0)
                 )
                 mostrarUbicacionEnMapa()
+                mostrarDestinoEnMapa()
             }
         }
     }
@@ -201,8 +228,30 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
         )
         mapaActual.animateCamera(CameraUpdateFactory.newLatLngZoom(posicion, 16.0))
     }
-    // TODO EJ05: seleccionar un destino fijo y mostrarlo en el mapa.
-    // TODO EJ06: volver a centrar la cámara en la última ubicación sin solicitar otra.
+    private fun mostrarDestinoEnMapa() {
+        val mapaActual = mapa ?: return
+        val destino = destinoElegido ?: return
+        if (!estiloListo) return
+
+        marcadorDestino?.let { mapaActual.removeMarker(it) }
+        marcadorDestino = mapaActual.addMarker(
+            MarkerOptions().position(destino.posicion).title(destino.nombre)
+        )
+        mapaActual.animateCamera(CameraUpdateFactory.newLatLngZoom(destino.posicion, 13.0))
+    }
+
+    private fun centrarEnMi() {
+        val ubicacion = ultimaUbicacion
+        val mapaActual = mapa
+        if (ubicacion == null) {
+            Toast.makeText(this, "Todavía no hay una ubicación disponible.", Toast.LENGTH_SHORT).show()
+        } else if (mapaActual == null || !estiloListo) {
+            Toast.makeText(this, "El mapa todavía se está cargando.", Toast.LENGTH_SHORT).show()
+        } else {
+            val posicion = LatLng(ubicacion.latitude, ubicacion.longitude)
+            mapaActual.animateCamera(CameraUpdateFactory.newLatLngZoom(posicion, 16.0))
+        }
+    }
 
     override fun onStart() { super.onStart(); mapView.onStart() }
     override fun onResume() { super.onResume(); mapView.onResume() }
@@ -224,6 +273,7 @@ class MapaActivity : FragmentActivity(), OnMapReadyCallback {
         cancelarSolicitud()
         estiloListo = false
         marcadorUbicacion = null
+        marcadorDestino = null
         mapa = null
         mapView.onDestroy()
         super.onDestroy()

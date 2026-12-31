@@ -13,7 +13,7 @@
         android:textSize="26sp"
         android:textStyle="bold"
         android:text="Mi ubicación"
-        android:layout_marginTop="24dp"/>
+        android:layout_marginTop="12dp"/>
 
     <TextView
         android:id="@+id/txtUbicacion"
@@ -22,15 +22,50 @@
         android:textSize="22sp"
         android:text="Esperando ubicación..."
         android:layout_gravity="center"
-        android:layout_marginTop="24dp" />
+        android:layout_marginTop="12dp" />
 
-    <Button
-        android:id="@+id/btnActualizarUbicacion"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Actualizar ubicación" />
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
 
-    <!-- TODO EJ05-EJ06: selector de destinos y boton de centrado. -->
+        <Button
+            android:id="@+id/btnActualizarUbicacion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Actualizar ubicación" />
+
+        <Button
+            android:id="@+id/btnCentrarEnMi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Centrar en mí" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="8dp">
+
+        <Spinner
+            android:id="@+id/spinnerDestinos"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:contentDescription="Seleccionar destino" />
+
+        <Button
+            android:id="@+id/btnVerDestino"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ver destino" />
+    </LinearLayout>
+
     <org.maplibre.android.maps.MapView
         android:id="@+id/mapView"
         android:layout_width="match_parent"

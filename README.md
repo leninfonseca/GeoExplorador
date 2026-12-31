@@ -21,3 +21,5 @@ Se utiliza como punto de partida el [proyecto de clase facilitado por el docente
 - Gestión de permisos de ubicación precisa y aproximada, con reintento desde el botón de actualización.
 - Medición puntual con latitud, longitud y precisión, límite de 20 segundos y cancelación de solicitudes previas.
 - Marcador de ubicación actualizado sin duplicados y centrado automático con zoom 16 cuando se dispone de ubicación y estilo.
+- Exploración de Vigo, Madrid y Barcelona mediante un selector y un marcador de destino independiente.
+- Centrado en la última ubicación conocida sin solicitar una nueva medición.
